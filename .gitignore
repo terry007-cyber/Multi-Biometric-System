@@ -1,0 +1,30 @@
+# --- Environment and Dependencies ---
+# Ignore the Python virtual environment folder
+venv/
+# Ignore the secret environment variables file
+.env
+
+# --- Temporary Folders and Files ---
+# Ignore the folder for temporary image uploads
+temp_uploads/
+# Ignore Python's cache folders and files
+__pycache__/
+*.pyc
+
+# --- Old Test Scripts from Development ---
+# Ignore all the temporary test scripts we created
+database_test.py
+seed_database.py
+manual_insert.py
+test_image.py
+test_scanner.py
+
+# --- Sample Image Files ---
+# Ignore any sample images in the main directory
+*.jpg
+*.jpeg
+*.png
+
+# --- System Files ---
+# Ignore system-specific files (good practice)
+.DS_Store

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iris Recognition System</title>
+    <!-- We are reusing and adapting our beautiful styles -->
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .back-link { display: block; text-align: center; margin-bottom: 20px; color: #6f42c1; text-decoration: none; font-weight: bold; font-size: 1.1em; }
+        .back-link:hover { text-decoration: underline; }
+        h1 { color: #333; margin-bottom: 30px; }
+        .container { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; width: 100%; max-width: 900px; }
+        .card { background-color: #ffffff; border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); padding: 30px; width: 100%; max-width: 400px; box-sizing: border-box; }
+        .card h2 { text-align: center; color: #6f42c1; margin-top: 0; margin-bottom: 25px; } /* Purple theme for iris */
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #555; }
+        input[type="text"] { width: 100%; padding: 12px; margin-bottom: 20px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
+        .file-input-wrapper { position: relative; margin-bottom: 20px; }
+        .file-input-label { display: inline-block; width: 100%; padding: 12px; background-color: #f8f9fa; border: 1px dashed #ccc; border-radius: 6px; cursor: pointer; text-align: center; color: #555; }
+        .file-input-label:hover { background-color: #e9ecef; }
+        input[type="file"] { opacity: 0; position: absolute; z-index: -1; }
+        .file-name { display: block; margin-top: 10px; font-style: italic; color: #555; text-align: center; }
+        button { width: 100%; background-color: #6f42c1; color: white; padding: 14px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; display: flex; justify-content: center; align-items: center; transition: background-color 0.2s; }
+        button:hover { background-color: #5a379b; }
+        button:disabled { background-color: #a0a0a0; cursor: not-allowed; }
+        .spinner { border: 3px solid rgba(255, 255, 255, 0.3); border-radius: 50%; border-top: 3px solid #fff; width: 18px; height: 18px; animation: spin 1s linear infinite; margin-right: 10px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .message-area { text-align: center; font-weight: bold; margin-top: 20px; padding: 15px; border-radius: 6px; display: none; }
+        .success { display: block; background-color: #d4edda; color: #155724; }
+        .error { display: block; background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+
+    <a href="http://127.0.0.1:5000" class="back-link">&larr; Back to Main Hub</a>
+    <h1>Iris Recognition System</h1>
+
+    <div class="container">
+        <!-- Registration Card -->
+        <div class="card" id="register-card">
+            <h2>Register New Iris</h2>
+            <form id="register-form">
+                <label for="reg-full-name">Full Name:</label>
+                <input type="text" id="reg-full-name" name="full_name" required>
+                <div class="file-input-wrapper">
+                    <label for="reg-image-input" class="file-input-label">Click to Choose Eye Image</label>
+                    <input type="file" id="reg-image-input" name="image" accept="image/png, image/jpeg" required>
+                    <span class="file-name" id="reg-file-name">No file chosen</span>
+                </div>
+                <button type="submit" id="register-button">Register</button>
+            </form>
+            <div class="message-area" id="register-message-area"></div>
+        </div>
+
+        <!-- Identification Card -->
+        <div class="card" id="identify-card">
+            <h2>Identify Iris</h2>
+            <form id="identify-form">
+                <div class="file-input-wrapper">
+                     <label for="idy-image-input" class="file-input-label">Click to Choose Eye Image</label>
+                    <input type="file" id="idy-image-input" name="image" accept="image/png, image/jpeg" required>
+                    <span class="file-name" id="idy-file-name">No file chosen</span>
+                </div>
+                <button type="submit" id="identify-button">Identify</button>
+            </form>
+            <div class="message-area" id="identify-message-area"></div>
+        </div>
+    </div>
+
+    <script>
+        // Get elements from the page
+        const registerForm = document.getElementById('register-form');
+        const registerButton = document.getElementById('register-button');
+        const registerMessageArea = document.getElementById('register-message-area');
+        const regImageInput = document.getElementById('reg-image-input');
+        const regFileName = document.getElementById('reg-file-name');
+
+        const identifyForm = document.getElementById('identify-form');
+        const identifyButton = document.getElementById('identify-button');
+        const identifyMessageArea = document.getElementById('identify-message-area');
+        const idyImageInput = document.getElementById('idy-image-input');
+        const idyFileName = document.getElementById('idy-file-name');
+
+        // Show selected filenames
+        regImageInput.addEventListener('change', () => { regFileName.textContent = regImageInput.files[0]?.name || 'No file chosen'; });
+        idyImageInput.addEventListener('change', () => { idyFileName.textContent = idyImageInput.files[0]?.name || 'No file chosen'; });
+
+        // --- Handle REGISTRATION ---
+        registerForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            setLoading(registerButton, 'Register');
+            const formData = new FormData(registerForm);
+            
+            // The fetch URL now points to our new server on port 5003
+            fetch('http://127.0.0.1:5003/register', { method: 'POST', body: formData })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        showMessage(registerMessageArea, data.message, 'success');
+                        registerForm.reset();
+                        regFileName.textContent = 'No file chosen';
+                    } else {
+                        showMessage(registerMessageArea, data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Registration Error:', error);
+                    showMessage(registerMessageArea, 'An unexpected network error occurred.', 'error');
+                })
+                .finally(() => {
+                    resetButton(registerButton, 'Register');
+                });
+        });
+
+        // --- Handle IDENTIFICATION ---
+        identifyForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            setLoading(identifyButton, 'Identify');
+            const formData = new FormData(identifyForm);
+            
+            // The fetch URL now points to our new server on port 5003
+            fetch('http://127.0.0.1:5003/identify', { method: 'POST', body: formData })
+                .then(response => response.json())
+                .then(data => {
+                    let finalMessage = data.message;
+                    if (data.user) {
+                        finalMessage += ` - Name: ${data.user.full_name}`;
+                    }
+                    showMessage(identifyMessageArea, finalMessage, data.status);
+                })
+                .catch(error => {
+                    console.error('Identification Error:', error);
+                    showMessage(identifyMessageArea, 'An unexpected network error occurred.', 'error');
+                })
+                .finally(() => {
+                    resetButton(identifyButton, 'Identify');
+                });
+        });
+
+        // --- Helper functions for UI/UX ---
+        function showMessage(element, message, type) {
+            element.textContent = message;
+            element.className = `message-area ${type}`;
+        }
+        
+        function setLoading(button, originalText) {
+            button.disabled = true;
+            button.innerHTML = `<span class="spinner"></span>Loading...`;
+        }
+
+        function resetButton(button, originalText) {
+            button.disabled = false;
+            button.innerHTML = originalText;
+        }
+    </script>
+</body>
+</html>
