@@ -16,160 +16,81 @@
             align-items: center;
         }
 
-        h1 {
-            color: #333;
-            margin-bottom: 30px;
-        }
+        .tool-link-container { width: 100%; max-width: 900px; text-align: right; margin-bottom: 15px; }
+        .tool-link { font-weight: bold; color: #007bff; text-decoration: none; padding: 8px 12px; border-radius: 5px; transition: background-color 0.2s; }
+        .tool-link:hover { background-color: #e9ecef; text-decoration: underline; }
 
-        /* --- Layout Container for Cards --- */
-        .container {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 30px;
-            width: 100%;
-            max-width: 900px;
-        }
+        h1 { color: #333; margin-bottom: 30px; }
+        .back-link { display: block; text-align: center; margin-bottom: 20px; color: #007bff; text-decoration: none; font-weight: bold; }
+        .back-link:hover { text-decoration: underline; }
+        .container { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; width: 100%; max-width: 900px; }
 
         /* --- Card Styling --- */
-        .card {
-            background-color: #ffffff;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-            padding: 30px;
-            width: 100%;
-            max-width: 400px;
-            box-sizing: border-box;
-        }
-
-        .card h2 {
-            text-align: center;
-            color: #333;
-            margin-top: 0;
-            margin-bottom: 25px;
-        }
+        .card { background-color: #ffffff; border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); padding: 30px; width: 100%; max-width: 400px; box-sizing: border-box; }
+        .card h2 { text-align: center; color: #333; margin-top: 0; margin-bottom: 25px; }
 
         /* --- Form Element Styling --- */
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: #555;
-        }
+        label { display: block; margin-bottom: 8px; font-weight: 600; color: #555; }
+        input[type="text"] { width: 100%; padding: 12px; margin-bottom: 20px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
 
-        input[type="text"] {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 20px;
-            box-sizing: border-box;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            font-size: 16px;
-        }
-
-        /* --- Custom File Input Styling --- */
+        /* --- UPGRADED: Interactive File Input & Image Preview --- */
         .file-input-wrapper {
             position: relative;
             margin-bottom: 20px;
+            text-align: center;
         }
         
+        .image-preview {
+            width: 150px;
+            height: 150px;
+            border: 2px dashed #ccc;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-style: italic;
+            color: #888;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            cursor: pointer;
+        }
+
         .file-input-label {
             display: inline-block;
-            width: 100%;
-            padding: 12px;
+            padding: 10px 15px;
             background-color: #f8f9fa;
-            border: 1px dashed #ccc;
+            border: 1px solid #ccc;
             border-radius: 6px;
             cursor: pointer;
-            text-align: center;
             color: #555;
+            font-weight: 600;
         }
 
-        .file-input-label:hover {
-            background-color: #e9ecef;
-        }
-
-        #reg-image-input, #idy-image-input {
-            opacity: 0;
-            position: absolute;
-            z-index: -1;
-        }
-
-        .file-name {
-            display: block;
-            margin-top: 10px;
-            font-style: italic;
-            color: #555;
-            text-align: center;
-        }
+        .file-input-label:hover { background-color: #e9ecef; }
+        input[type="file"] { opacity: 0; position: absolute; z-index: -1; }
+        .file-name { display: block; margin-top: 10px; font-style: italic; color: #555; height: 1.2em; }
 
 
         /* --- Button & Spinner Styling --- */
-        button {
-            width: 100%;
-            background-color: #007bff;
-            color: white;
-            padding: 14px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: bold;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            transition: background-color 0.2s;
-        }
-
-        button:hover {
-            background-color: #0056b3;
-        }
-
-        button:disabled {
-            background-color: #a0a0a0;
-            cursor: not-allowed;
-        }
+        button { width: 100%; background-color: #007bff; color: white; padding: 14px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; display: flex; justify-content: center; align-items: center; transition: background-color 0.2s; }
+        button:hover { background-color: #0056b3; }
+        button:disabled { background-color: #a0a0a0; cursor: not-allowed; opacity: 0.7; }
+        .spinner { border: 3px solid rgba(255, 255, 255, 0.3); border-radius: 50%; border-top: 3px solid #fff; width: 18px; height: 18px; animation: spin 1s linear infinite; margin-right: 10px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
         
-        .spinner {
-            border: 3px solid rgba(255, 255, 255, 0.3);
-            border-radius: 50%;
-            border-top: 3px solid #fff;
-            width: 18px;
-            height: 18px;
-            animation: spin 1s linear infinite;
-            margin-right: 10px;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
         /* --- Message Area Styling --- */
-        .message-area {
-            text-align: center;
-            font-weight: bold;
-            margin-top: 20px;
-            padding: 15px;
-            border-radius: 6px;
-            display: none; /* Hidden by default */
-        }
+        .message-area { text-align: center; font-weight: bold; margin-top: 20px; padding: 15px; border-radius: 6px; display: none; }
         .success { display: block; background-color: #d4edda; color: #155724; }
         .error { display: block; background-color: #f8d7da; color: #721c24; }
-            .back-link {
-        display: block;
-        text-align: center;
-        margin-bottom: 20px;
-        color: #007bff;
-        text-decoration: none;
-        font-weight: bold;
-    }
-    .back-link:hover {
-        text-decoration: underline;
-    }
     </style>
 </head>
 <body>
+
+    <div class="tool-link-container">
+        <a href="/visualize_tool" class="tool-link">Go to Face Match Visualizer &rarr;</a>
+    </div>
 
     <h1>Biometric System</h1>
     <a href="http://127.0.0.1:5000" class="back-link">&larr; Back to Main Hub</a>
@@ -183,14 +104,14 @@
                 <input type="text" id="reg-full-name" name="full_name" required>
 
                 <div class="file-input-wrapper">
-                    <label for="reg-image-input" class="file-input-label">
-                        Click to Choose Face Image
-                    </label>
+                    <label for="reg-image-input">Face Image:</label>
+                    <div id="reg-image-preview" class="image-preview" onclick="document.getElementById('reg-image-input').click();">Image Preview</div>
+                    <label for="reg-image-input" class="file-input-label">Choose File</label>
                     <input type="file" id="reg-image-input" name="image" accept="image/png, image/jpeg" required>
-                    <span class="file-name" id="reg-file-name">No file chosen</span>
+                    <span class="file-name" id="reg-file-name"></span>
                 </div>
 
-                <button type="submit" id="register-button">Register</button>
+                <button type="submit" id="register-button" disabled>Register</button>
             </form>
             <div class="message-area" id="register-message-area"></div>
         </div>
@@ -200,47 +121,78 @@
             <h2>Identify User</h2>
             <form id="identify-form">
                 <div class="file-input-wrapper">
-                     <label for="idy-image-input" class="file-input-label">
-                        Click to Choose Face Image
-                    </label>
+                    <label for="idy-image-input">Face Image to Check:</label>
+                    <div id="idy-image-preview" class="image-preview" onclick="document.getElementById('idy-image-input').click();">Image Preview</div>
+                    <label for="idy-image-input" class="file-input-label">Choose File</label>
                     <input type="file" id="idy-image-input" name="image" accept="image/png, image/jpeg" required>
-                    <span class="file-name" id="idy-file-name">No file chosen</span>
+                    <span class="file-name" id="idy-file-name"></span>
                 </div>
-                <button type="submit" id="identify-button">Identify</button>
+                <button type="submit" id="identify-button" disabled>Identify</button>
             </form>
             <div class="message-area" id="identify-message-area"></div>
         </div>
     </div>
 
     <script>
-        // --- Get all the elements we need from the page ---
+        // --- Get all elements from the page ---
         const registerForm = document.getElementById('register-form');
         const registerButton = document.getElementById('register-button');
         const registerMessageArea = document.getElementById('register-message-area');
+        const regFullNameInput = document.getElementById('reg-full-name');
         const regImageInput = document.getElementById('reg-image-input');
         const regFileName = document.getElementById('reg-file-name');
+        const regImagePreview = document.getElementById('reg-image-preview');
 
         const identifyForm = document.getElementById('identify-form');
         const identifyButton = document.getElementById('identify-button');
         const identifyMessageArea = document.getElementById('identify-message-area');
         const idyImageInput = document.getElementById('idy-image-input');
         const idyFileName = document.getElementById('idy-file-name');
+        const idyImagePreview = document.getElementById('idy-image-preview');
 
-        // --- Show selected filename for Registration ---
-        regImageInput.addEventListener('change', () => {
-            regFileName.textContent = regImageInput.files.length > 0 ? regImageInput.files[0].name : 'No file chosen';
-        });
+        // --- UPGRADE: Function to handle live image preview ---
+        function setupImagePreview(inputElement, previewElement, nameElement) {
+            inputElement.addEventListener('change', () => {
+                const file = inputElement.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    nameElement.textContent = file.name;
+                    reader.onload = function(e) {
+                        previewElement.style.backgroundImage = `url('${e.target.result}')`;
+                        previewElement.textContent = ''; // Clear the "Image Preview" text
+                    }
+                    reader.readAsDataURL(file);
+                } else {
+                    nameElement.textContent = '';
+                    previewElement.style.backgroundImage = 'none';
+                    previewElement.textContent = 'Image Preview';
+                }
+                validateForms(); // Check if forms are ready to be submitted
+            });
+        }
 
-        // --- Show selected filename for Identification ---
-        idyImageInput.addEventListener('change', () => {
-            idyFileName.textContent = idyImageInput.files.length > 0 ? idyImageInput.files[0].name : 'No file chosen';
-        });
+        setupImagePreview(regImageInput, regImagePreview, regFileName);
+        setupImagePreview(idyImageInput, idyImagePreview, idyFileName);
+
+        // --- UPGRADE: Function for real-time form validation ---
+        function validateForms() {
+            // Enable Register button only if both fields are filled
+            const isRegisterFormValid = regFullNameInput.value.trim() !== '' && regImageInput.files.length > 0;
+            registerButton.disabled = !isRegisterFormValid;
+
+            // Enable Identify button only if the file is selected
+            const isIdentifyFormValid = idyImageInput.files.length > 0;
+            identifyButton.disabled = !isIdentifyFormValid;
+        }
+
+        // Add event listeners to validate in real-time
+        regFullNameInput.addEventListener('input', validateForms);
+        // The 'change' event on file inputs already calls validateForms()
 
         // --- Handle REGISTRATION form submission ---
         registerForm.addEventListener('submit', function(event) {
             event.preventDefault();
-            const originalButtonText = 'Register';
-            setLoading(registerButton, originalButtonText);
+            setLoading(registerButton, 'Register');
             
             const formData = new FormData(registerForm);
             
@@ -250,7 +202,11 @@
                     if (data.status === 'success') {
                         showMessage(registerMessageArea, data.message, 'success');
                         registerForm.reset();
-                        regFileName.textContent = 'No file chosen';
+                        // Reset preview after successful submission
+                        regFileName.textContent = '';
+                        regImagePreview.style.backgroundImage = 'none';
+                        regImagePreview.textContent = 'Image Preview';
+                        validateForms();
                     } else {
                         showMessage(registerMessageArea, data.message, 'error');
                     }
@@ -260,16 +216,14 @@
                     showMessage(registerMessageArea, 'An unexpected network error occurred.', 'error');
                 })
                 .finally(() => {
-                    resetButton(registerButton, originalButtonText);
+                    resetButton(registerButton, 'Register');
                 });
         });
 
         // --- Handle IDENTIFICATION form submission ---
         identifyForm.addEventListener('submit', function(event) {
             event.preventDefault();
-            const originalButtonText = 'Identify';
-            setLoading(identifyButton, originalButtonText);
-
+            setLoading(identifyButton, 'Identify');
             const formData = new FormData(identifyForm);
             
             fetch('/identify', { method: 'POST', body: formData })
@@ -279,18 +233,18 @@
                     if (data.user) {
                         finalMessage += ` - Name: ${data.user.full_name}`;
                     }
-                    showMessage(identifyMessageArea, finalMessage, data.status); // Use status for color
+                    showMessage(identifyMessageArea, finalMessage, data.status);
                 })
                 .catch(error => {
                     console.error('Identification Error:', error);
                     showMessage(identifyMessageArea, 'An unexpected network error occurred.', 'error');
                 })
                 .finally(() => {
-                    resetButton(identifyButton, originalButtonText);
+                    resetButton(identifyButton, 'Identify');
                 });
         });
 
-        // --- Helper functions for better UX ---
+        // --- Helper functions for UX ---
         function showMessage(element, message, type) {
             element.textContent = message;
             element.className = `message-area ${type}`;
@@ -305,6 +259,9 @@
             button.disabled = false;
             button.innerHTML = originalText;
         }
+
+        // Initial validation check on page load
+        validateForms();
     </script>
 </body>
 </html>

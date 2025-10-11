@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iris Match Visualizer</title>
+    <!-- Styles are adapted for the purple iris theme -->
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .back-link { display: block; text-align: center; margin-bottom: 20px; color: #6f42c1; text-decoration: none; font-weight: bold; font-size: 1.1em; }
+        .back-link:hover { text-decoration: underline; }
+        h1 { color: #333; margin-bottom: 30px; }
+        .container { background-color: #ffffff; border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); padding: 30px; width: 100%; max-width: 800px; box-sizing: border-box; }
+        h2 { text-align: center; color: #6f42c1; margin-top: 0; margin-bottom: 25px; } /* Purple theme */
+        form { display: flex; flex-direction: column; gap: 20px; }
+        .image-upload-section { display: flex; justify-content: space-around; gap: 20px; }
+        .image-box { flex: 1; text-align: center; }
+        label { font-weight: 600; color: #555; }
+        .file-input-label { display: inline-block; width: 100%; padding: 12px; background-color: #f8f9fa; border: 1px dashed #ccc; border-radius: 6px; cursor: pointer; color: #555; }
+        .file-input-label:hover { background-color: #e9ecef; }
+        input[type="file"] { opacity: 0; position: absolute; z-index: -1; }
+        .file-name { display: block; margin-top: 10px; font-style: italic; color: #555; }
+        button { background-color: #6f42c1; color: white; padding: 14px; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; display: flex; justify-content: center; align-items: center; transition: background-color 0.2s; }
+        button:hover { background-color: #5a379b; }
+        button:disabled { background-color: #a0a0a0; cursor: not-allowed; }
+        .spinner { border: 3px solid rgba(255, 255, 255, 0.3); border-radius: 50%; border-top: 3px solid #fff; width: 18px; height: 18px; animation: spin 1s linear infinite; margin-right: 10px; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        #result-area { margin-top: 30px; text-align: center; }
+        #result-image { max-width: 100%; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .message-area { text-align: center; font-weight: bold; margin-top: 20px; padding: 15px; border-radius: 6px; display: none; }
+        .error { display: block; background-color: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+
+    <a href="http://127.0.0.1:5003" class="back-link">&larr; Back to Iris System</a>
+    <h1>Iris Match Visualizer</h1>
+
+    <div class="container">
+        <h2>Compare Two Irises</h2>
+        <form id="visualize-form">
+            <div class="image-upload-section">
+                <div class="image-box">
+                    <label for="known-image-input">Eye Image 1</label>
+                    <label for="known-image-input" class="file-input-label">Choose Image 1</label>
+                    <input type="file" id="known-image-input" name="image_known" accept="image/png, image/jpeg" required>
+                    <span class="file-name" id="known-file-name">No file chosen</span>
+                </div>
+                <div class="image-box">
+                    <label for="unknown-image-input">Eye Image 2</label>
+                    <label for="unknown-image-input" class="file-input-label">Choose Image 2</label>
+                    <input type="file" id="unknown-image-input" name="image_unknown" accept="image/png, image/jpeg" required>
+                    <span class="file-name" id="unknown-file-name">No file chosen</span>
+                </div>
+            </div>
+            <button type="submit" id="visualize-button">Visualize Match</button>
+        </form>
+        <div class="message-area" id="message-area"></div>
+        <div id="result-area"></div>
+    </div>
+
+    <script>
+        // The JavaScript is identical to our other visualizers
+        const visualizeForm = document.getElementById('visualize-form');
+        const visualizeButton = document.getElementById('visualize-button');
+        const messageArea = document.getElementById('message-area');
+        const resultArea = document.getElementById('result-area');
+        
+        const knownImageInput = document.getElementById('known-image-input');
+        const knownFileName = document.getElementById('known-file-name');
+        const unknownImageInput = document.getElementById('unknown-image-input');
+        const unknownFileName = document.getElementById('unknown-file-name');
+
+        knownImageInput.addEventListener('change', () => { knownFileName.textContent = knownImageInput.files[0]?.name || 'No file chosen'; });
+        unknownImageInput.addEventListener('change', () => { unknownFileName.textContent = unknownImageInput.files[0]?.name || 'No file chosen'; });
+
+        visualizeForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            setLoading(visualizeButton, 'Visualize Match');
+            resultArea.innerHTML = '';
+            messageArea.style.display = 'none';
+            
+            const formData = new FormData(visualizeForm);
+            
+            fetch('/visualize_match', { method: 'POST', body: formData })
+                .then(response => {
+                    if (response.headers.get("content-type").includes("image")) {
+                        return response.blob();
+                    } else {
+                        return response.json().then(Promise.reject.bind(Promise));
+                    }
+                })
+                .then(imageBlob => {
+                    const imageUrl = URL.createObjectURL(imageBlob);
+                    const resultImage = document.createElement('img');
+                    resultImage.id = 'result-image';
+                    resultImage.src = imageUrl;
+                    resultArea.appendChild(resultImage);
+                })
+                .catch(errorData => {
+                    console.error('Visualization Error:', errorData);
+                    let message = 'An unexpected error occurred.';
+                    if (errorData && errorData.message) {
+                        message = errorData.message;
+                    }
+                    showMessage(messageArea, message, 'error');
+                })
+                .finally(() => {
+                    resetButton(visualizeButton, 'Visualize Match');
+                });
+        });
+
+        function showMessage(element, message, type) {
+            element.textContent = message;
+            element.className = `message-area ${type}`;
+            element.style.display = 'block';
+        }
+        
+        function setLoading(button, originalText) {
+            button.disabled = true;
+            button.innerHTML = `<span class="spinner"></span>Processing...`;
+        }
+
+        function resetButton(button, originalText) {
+            button.disabled = false;
+            button.innerHTML = originalText;
+        }
+    </script>
+</body>
+</html>
